@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Al-Fatwa AI</string>
+    <string name="brand_title">Al-Fatwa AI</string>
+    <string name="brand_subtitle_urdu">الفتویٰ اے آئی • فتاویٰ احناف</string>
+    <string name="action_new_question">New Question</string>
+    <string name="label_fatwa_history">Fatwa History</string>
+    <string name="empty_fatwa_history">No questions asked yet. Tap New Question or choose a Fiqh topic below.</string>
+    <string name="tab_fatwa_qa">Fatwa Q&amp;A</string>
+    <string name="tab_dalail_books">Dalail &amp; Books</string>
+    <string name="sidebar_card_title">Hanafi &amp; Deobandi</string>
+    <string name="sidebar_card_badge">Fiqh</string>
+    <string name="sidebar_card_subtitle">Evidence-backed guidance from Quran, Hadith &amp; authentic Fatawa</string>
+    <string name="action_fiqh_library">Explore Fiqh Library</string>
+    <string name="composer_placeholder">Ask Fatwa AI...</string>
+    <string name="disclaimer_footer">Al-Fatwa AI cites open Islamic texts for guidance. Consult a local Mufti for personal rulings.</string>
+    <string name="search_chats_hint">Search Fatwa history…</string>
+    <string name="cd_open_sidebar">Open navigation sidebar</string>
+    <string name="cd_search_chats">Search Fatwa history</string>
+    <string name="cd_voice_input">Voice question</string>
+    <string name="cd_send_message">Submit question</string>
+    <string name="cd_stop_generation">Stop response</string>
+    <string name="cd_edit_message">Edit question</string>
+    <string name="cd_copy_message">Copy text</string>
+    <string name="cd_share_message">Share Fatwa</string>
+    <string name="cd_bookmark_fatwa">Save Fatwa</string>
+    <string name="cd_regenerate_response">Regenerate answer</string>
+    <string name="cd_alfatwa_logo">Al-Fatwa AI emblem</string>
+    <string name="cd_settings">Workspace settings</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="action_sign_in">Sign In</string>
+</resources>

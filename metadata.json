@@ -1,0 +1,8 @@
+{
+  "name": "Remix Al-Fatwa AI",
+  "description": "Bilingual Islamic research and Hanafi Fatwa reference assistant powered by Gemini via Firebase AI Logic, featuring Fatwa Q&A and Dalail modes, Fiqh Library, Saved Fatawa, and full settings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
