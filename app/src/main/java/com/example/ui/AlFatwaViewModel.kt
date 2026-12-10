@@ -856,12 +856,22 @@ class AlFatwaViewModel(application: Application) : AndroidViewModel(application)
             } catch (e: Exception) {
                 Log.e(TAG, "Fatwa generation failed", e)
                 val rawMessage = e.localizedMessage.orEmpty()
+                val lowerMessage = rawMessage.lowercase()
                 val friendlyMessage = when {
-                    "free tier is not available" in rawMessage.lowercase() ||
-                        "set up billing" in rawMessage.lowercase() ->
-                        "The Gemini API free tier is not available for this Firebase project. Please enable billing on your project at aistudio.google.com/billing and tap Retry."
-                    "app check" in rawMessage.lowercase() || "403" in rawMessage ->
-                        "Firebase App Check attestation failed. Please verify project setup and try again."
+                    "api key not valid" in lowerMessage || "invalid api key" in lowerMessage ||
+                        "api_key" in lowerMessage || "api key is not configured" in lowerMessage ->
+                        "The Gemini API key is invalid or missing. Please check the key and try again."
+                    "not found" in lowerMessage || "404" in lowerMessage ->
+                        "The selected Gemini model is not available. Please choose another model and try again."
+                    "permission denied" in lowerMessage || "403" in lowerMessage ->
+                        "The Gemini API key does not have permission for this request. Please check the key and try again."
+                    "quota" in lowerMessage || "rate limit" in lowerMessage ||
+                        "too many requests" in lowerMessage || "resource exhausted" in lowerMessage ||
+                        "429" in lowerMessage ->
+                        "The Gemini free quota is used up for now. Please try again later."
+                    "free tier is not available" in lowerMessage ||
+                        "set up billing" in lowerMessage ->
+                        "The Gemini API free tier is not available for this key. Please enable billing for the key's project and try again."
                     else -> rawMessage.ifBlank { "Unable to reach Al-Fatwa AI." }
                 }
                 _uiState.update {

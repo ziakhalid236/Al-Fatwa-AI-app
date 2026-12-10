@@ -107,7 +107,11 @@ dependencies {
   implementation(libs.androidx.room.runtime)
   // implementation(libs.coil.compose)
   // implementation(libs.converter.moshi)
-  implementation(libs.firebase.ai)
+  // Gemini Developer API client (direct, key from BuildConfig.GEMINI_API_KEY).
+  implementation(libs.generativeai)
+  // Firebase AI Logic (libs.firebase.ai) is the fallback path, kept commented
+  // out; do not enable it together with the direct client.
+  // implementation(libs.firebase.ai)
   // Uncomment to use Firestore:
   // implementation(libs.firebase.firestore)
 

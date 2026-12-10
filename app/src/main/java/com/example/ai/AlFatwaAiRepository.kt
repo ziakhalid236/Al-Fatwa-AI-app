@@ -1,17 +1,14 @@
 package com.example.ai
 
 import android.util.Log
-import com.google.firebase.Firebase
-import com.google.firebase.ai.GenerativeModel
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.Content
-import com.google.firebase.ai.type.QuotaExceededException
-import com.google.firebase.ai.type.RequestTimeoutException
-import com.google.firebase.ai.type.ServerException
-import com.google.firebase.ai.type.ThinkingLevel
-import com.google.firebase.ai.type.content
-import com.google.firebase.ai.type.generationConfig
-import com.google.firebase.ai.type.thinkingConfig
+import com.example.BuildConfig
+import com.google.ai.client.generativeai.GenerativeModel
+import com.google.ai.client.generativeai.type.Content
+import com.google.ai.client.generativeai.type.InvalidAPIKeyException
+import com.google.ai.client.generativeai.type.QuotaExceededException
+import com.google.ai.client.generativeai.type.RequestTimeoutException
+import com.google.ai.client.generativeai.type.ServerException
+import com.google.ai.client.generativeai.type.content
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -25,7 +22,7 @@ private const val PRIMARY_TIMEOUT_MS = 25_000L
 private const val FALLBACK_TIMEOUT_MS = 35_000L
 
 private val TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:429|503|504)\\b")
-private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:400|401|403)\\b")
+private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:400|401|403|404)\\b")
 private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
     "unavailable",
     "overloaded",
@@ -135,37 +132,31 @@ class AlFatwaAiRepository {
         return content { text(coreText) }
     }
 
+    // Answers come from the Gemini Developer API directly, using the API key
+    // baked into the build (BuildConfig.GEMINI_API_KEY, supplied at build
+    // time from the GEMINI_API_KEY secret). Firebase AI Logic is no longer
+    // used for answers. The Google AI client library (0.9.0) has no
+    // thinking-level setting, so each model uses its default thinking.
     private fun createModel(
         modelName: String,
-        thinkingLevel: ThinkingLevel,
         systemInstruction: Content
-    ): GenerativeModel = Firebase.ai.generativeModel(
+    ): GenerativeModel = GenerativeModel(
         modelName = modelName,
-        generationConfig = generationConfig {
-            thinkingConfig = thinkingConfig {
-                this.thinkingLevel = thinkingLevel
-            }
-        },
+        apiKey = BuildConfig.GEMINI_API_KEY,
         systemInstruction = systemInstruction
     )
 
-    private fun resolveThinkingLevel(
-        option: AiModelOption,
-        deepDalailEnabled: Boolean
-    ): ThinkingLevel = when (option) {
-        AiModelOption.HYDROGEN_4, AiModelOption.FLASH_3_8 ->
-            if (deepDalailEnabled) ThinkingLevel.MEDIUM else ThinkingLevel.LOW
-        AiModelOption.FLASH_LITE ->
-            if (deepDalailEnabled) ThinkingLevel.LOW else ThinkingLevel.MINIMAL
-    }
-
     private fun isTransientAiFailure(e: Exception): Boolean {
+        // A bad key never heals by retrying or by falling back to another model.
+        if (e is InvalidAPIKeyException) {
+            return false
+        }
         if (e is RequestTimeoutException || e is QuotaExceededException) {
             return true
         }
         if (e is ServerException) {
             val message = e.message.orEmpty().lowercase()
-            if ("app check" in message || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message)) {
+            if (NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message)) {
                 return false
             }
             return TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message) ||
@@ -187,6 +178,9 @@ class AlFatwaAiRepository {
         userInterests: String = "",
         customPrompt: String = ""
     ): Flow<String> = flow {
+        if (BuildConfig.GEMINI_API_KEY.isBlank()) {
+            throw IllegalStateException("Gemini API key is not configured.")
+        }
         val sysInstruction = buildSystemInstruction(
             mode = mode,
             language = language,
@@ -200,14 +194,12 @@ class AlFatwaAiRepository {
         val primaryModel by lazy {
             createModel(
                 modelName = modelOption.modelId,
-                thinkingLevel = resolveThinkingLevel(modelOption, deepDalailEnabled),
                 systemInstruction = sysInstruction
             )
         }
         val fallbackModel by lazy {
             createModel(
                 modelName = "gemini-3.5-flash-lite",
-                thinkingLevel = ThinkingLevel.MINIMAL,
                 systemInstruction = sysInstruction
             )
         }

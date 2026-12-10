@@ -1,12 +1,15 @@
 name: Build Al-Fatwa AI (debug APK)
 
-# First CI for the AI Studio Android app (Kotlin/Compose, applicationId
+# CI for the AI Studio Android app (Kotlin/Compose, applicationId
 # com.aistudio.applet.hrztsl). Builds the debug APK and uploads it as an
-# artifact. google-services.json is intentionally NOT in the repo; it is
-# written at build time from the GOOGLE_SERVICES_JSON repository secret, so
-# Firebase AI Logic (Gemini) works in the APK. The GEMINI_API_KEY secret is
-# intentionally NOT used here: the app uses Firebase AI Logic with App
-# Check, not a client-side API key (see .env.example).
+# artifact. The AI calls the Gemini Developer API directly: the
+# GEMINI_API_KEY repository secret is written to .env at build time and the
+# Secrets Gradle Plugin turns it into BuildConfig.GEMINI_API_KEY (the key
+# is embedded in this debug APK by the user's decision).
+# google-services.json is still written at build time from the
+# GOOGLE_SERVICES_JSON repository secret because Firebase is still
+# initialized (App Check) and remains the fallback; Firebase AI Logic is
+# NOT used for answers (see .env.example).
 on:
   workflow_dispatch:
   push:
@@ -36,6 +39,20 @@ jobs:
           fi
           printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
           python3 -c "import json; d=json.load(open('app/google-services.json')); print('google-services.json OK for project:', d['project_info']['project_id'], '| package:', d['client'][0]['client_info']['android_client_info']['package_name'])"
+
+      - name: Write .env from secret
+        # The Gemini Developer API key is stored as a repository secret and
+        # never committed. The Secrets Gradle Plugin reads .env and generates
+        # BuildConfig.GEMINI_API_KEY. The key is passed via env so its value
+        # is never interpolated into the run script or logs.
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "ERROR: GEMINI_API_KEY secret is empty or missing" >&2
+            exit 1
+          fi
+          printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > .env
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -75,6 +92,21 @@ jobs:
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
+
+      - name: Verify Gemini key reached the build
+        # BuildConfig is generated during the build. Confirm the key made it
+        # in without ever printing it: only its length is shown.
+        run: |
+          python3 - <<'PY'
+          import glob, re
+          files = glob.glob('app/build/generated/source/buildConfig/debug/**/BuildConfig.java', recursive=True)
+          assert files, 'BuildConfig.java not found'
+          src = open(files[0]).read()
+          m = re.search(r'GEMINI_API_KEY\s*=\s*"([^"]*)"', src)
+          assert m, 'GEMINI_API_KEY field missing from BuildConfig'
+          assert len(m.group(1)) > 20, 'GEMINI_API_KEY looks empty or too short'
+          print('GEMINI_API_KEY present in BuildConfig, length:', len(m.group(1)))
+          PY
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
