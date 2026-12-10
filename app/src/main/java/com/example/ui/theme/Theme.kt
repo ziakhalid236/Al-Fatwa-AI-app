@@ -85,8 +85,15 @@ fun AlFatwaTheme(
 
     val palette = AlFatwaPalette(
         canvas = canvasColor,
-        sidebar = if (surfacePreset == SurfacePreset.SOFT_SAGE) Color(0xFFEFF3F1) else SidebarSurface,
-        rail = canvasColor,
+        sidebar = when (surfacePreset) {
+            SurfacePreset.WARM_PAPER -> SidebarSurface
+            SurfacePreset.SOFT_SAGE -> Color(0xFFDEF0E4)
+            SurfacePreset.CRISP_WHITE -> Color(0xFFF6FBF8)
+        },
+        rail = when (surfacePreset) {
+            SurfacePreset.CRISP_WHITE -> CrispWhiteCanvas
+            else -> RailSurface
+        },
         card = CrispWhiteCanvas,
         selectedPill = SelectedPillSurface,
         subtleChip = SubtleChipSurface,

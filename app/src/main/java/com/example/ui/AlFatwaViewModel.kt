@@ -570,9 +570,63 @@ class AlFatwaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun toggleBookmark(message: MessageEntity) {
-        if (message.id <= 0L) return
         viewModelScope.launch {
-            chatRepository.setBookmarked(message.id, !message.isBookmarked)
+            if (message.id > 0L) {
+                val nextBookmarked = !message.isBookmarked
+                chatRepository.setBookmarked(message.id, nextBookmarked)
+                _uiState.update { state ->
+                    if (state.ephemeralMessages.any { it.id == message.id }) {
+                        state.copy(
+                            ephemeralMessages = state.ephemeralMessages.map { item ->
+                                if (item.id == message.id) item.copy(isBookmarked = nextBookmarked) else item
+                            }
+                        )
+                    } else {
+                        state
+                    }
+                }
+            } else {
+                val currentEphemeral = _uiState.value.ephemeralMessages
+                val answerIndex = currentEphemeral.indexOfFirst { it.id == message.id }
+                val questionMsg = if (answerIndex > 0) {
+                    currentEphemeral.subList(0, answerIndex).lastOrNull { it.isUser }
+                } else {
+                    null
+                }
+                val title = (questionMsg?.text ?: message.text).trim().take(52).ifBlank { "Saved Fatwa" }
+                val savedConvoId = chatRepository.createConversation(title = title, mode = _uiState.value.fatwaMode)
+                if (questionMsg != null) {
+                    chatRepository.addMessage(
+                        questionMsg.copy(
+                            id = 0L,
+                            conversationId = savedConvoId
+                        )
+                    )
+                }
+                val savedAnswerId = chatRepository.addMessage(
+                    message.copy(
+                        id = 0L,
+                        conversationId = savedConvoId,
+                        isBookmarked = true
+                    )
+                )
+                _uiState.update { state ->
+                    state.copy(
+                        ephemeralMessages = state.ephemeralMessages.map { item ->
+                            if (item.id == message.id) {
+                                item.copy(
+                                    id = savedAnswerId,
+                                    conversationId = savedConvoId,
+                                    isBookmarked = true
+                                )
+                            } else {
+                                item
+                            }
+                        }
+                    )
+                }
+                refreshDbFileSize()
+            }
         }
     }
 
@@ -886,8 +940,8 @@ class AlFatwaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun buildStatusLine(mode: FatwaMode): String =
-        if (mode == FatwaMode.DALAIL_RESEARCH) "Al-Fatwa AI • Dalail & Books"
-        else "Al-Fatwa AI • Quran, Hadith & Hanafi Knowledge"
+        if (mode == FatwaMode.DALAIL_RESEARCH) "Deep Research & Evidences"
+        else "Al-Fatwa AI Response"
 
     private fun formatTimeNow(): String {
         val formatter = SimpleDateFormat("h:mm a", Locale.getDefault())

@@ -89,7 +89,7 @@ fun AlFatwaLogo(
 }
 
 /**
- * Coral-orange AI magnifying glass with sparkles icon matching the pinned starter pills.
+ * Light-green AI magnifying glass with sparkles icon for starter pills.
  */
 @Composable
 fun AiMagnifierSparkleIcon(
@@ -159,7 +159,7 @@ fun AiMagnifierSparkleIcon(
 }
 
 /**
- * Coral-orange speech bubble with question mark icon matching the third starter pill.
+ * Light-green speech bubble with question mark icon for starter pills.
  */
 @Composable
 fun SpeechQuestionIcon(

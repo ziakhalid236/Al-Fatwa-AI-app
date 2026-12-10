@@ -91,8 +91,11 @@ import com.example.data.UserScholarRole
 import com.example.data.WorkspacePreferences
 import com.example.ui.AuthTab
 import com.example.ui.LegalDocType
+import com.example.ui.theme.CrispWhiteCanvas
 import com.example.ui.theme.EditorialSerifFont
 import com.example.ui.theme.LocalAlFatwaPalette
+import com.example.ui.theme.PaperCanvas
+import com.example.ui.theme.SoftSageCanvas
 
 @Composable
 fun SettingsScreen(
@@ -166,7 +169,7 @@ fun SettingsScreen(
                         border = BorderStroke(
                             1.dp,
                             if (session.isSignedIn) palette.emeraldAction.copy(alpha = 0.35f)
-                            else palette.coral.copy(alpha = 0.35f)
+                            else palette.coral.copy(alpha = 0.42f)
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -175,7 +178,7 @@ fun SettingsScreen(
                                 .background(
                                     Brush.verticalGradient(
                                         colors = if (session.isSignedIn) {
-                                            listOf(palette.emeraldGlow.copy(alpha = 0.45f), palette.card)
+                                            listOf(palette.emeraldGlow.copy(alpha = 0.55f), palette.card)
                                         } else {
                                             listOf(palette.coralGlow.copy(alpha = 0.55f), palette.card)
                                         }
@@ -194,7 +197,7 @@ fun SettingsScreen(
                                         .clip(CircleShape)
                                         .background(
                                             if (session.isSignedIn) palette.emeraldAction
-                                            else palette.coral
+                                            else palette.coralPressed
                                         ),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -259,7 +262,7 @@ fun SettingsScreen(
                                         onClick = { onOpenAuth(AuthTab.SIGN_UP) },
                                         shape = RoundedCornerShape(50),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = palette.coral,
+                                            containerColor = palette.emeraldAction,
                                             contentColor = Color.White
                                         ),
                                         modifier = Modifier
@@ -278,8 +281,8 @@ fun SettingsScreen(
                                     OutlinedButton(
                                         onClick = { onOpenAuth(AuthTab.SIGN_IN) },
                                         shape = RoundedCornerShape(50),
-                                        border = BorderStroke(1.dp, palette.coral.copy(alpha = 0.5f)),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.coral),
+                                        border = BorderStroke(1.dp, palette.emeraldAction.copy(alpha = 0.5f)),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.emeraldAction),
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(48.dp)
@@ -377,7 +380,7 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.Outlined.LightMode,
                             contentDescription = null,
-                            tint = palette.coral,
+                            tint = palette.emeraldAction,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
@@ -391,9 +394,15 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         SurfacePreset.entries.forEach { preset ->
+                            val swatchColor = when (preset) {
+                                SurfacePreset.WARM_PAPER -> PaperCanvas
+                                SurfacePreset.SOFT_SAGE -> SoftSageCanvas
+                                SurfacePreset.CRISP_WHITE -> CrispWhiteCanvas
+                            }
                             ChoiceChipPill(
                                 label = preset.label,
                                 selected = preset == preferences.surfacePreset,
+                                swatchColor = swatchColor,
                                 onClick = { onSelectSurfacePreset(preset) },
                                 modifier = Modifier.weight(1f)
                             )
@@ -698,7 +707,7 @@ fun GeneralSettingsScreen(
                         Icon(
                             imageVector = Icons.Outlined.Person,
                             contentDescription = null,
-                            tint = palette.coral,
+                            tint = palette.emeraldAction,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
@@ -734,7 +743,7 @@ fun GeneralSettingsScreen(
                         Icon(
                             imageVector = Icons.Outlined.Interests,
                             contentDescription = null,
-                            tint = palette.coral,
+                            tint = palette.emeraldAction,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
@@ -802,7 +811,7 @@ fun GeneralSettingsScreen(
                         Icon(
                             imageVector = Icons.Outlined.AutoAwesome,
                             contentDescription = null,
-                            tint = palette.coral,
+                            tint = palette.emeraldAction,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
@@ -1273,7 +1282,7 @@ fun LegalDocumentScreen(
                             Text(
                                 text = "Effective Date: December 2026 • Al-Fatwa AI",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = palette.coral
+                                color = palette.emeraldAction
                             )
                         }
                     }
@@ -1335,7 +1344,7 @@ private fun getLegalSections(docType: LegalDocType): List<PolicySection> = when 
         ),
         PolicySection(
             heading = "2. Educational & Reference Purpose",
-            body = "Al-Fatwa AI is an Islamic research and reference assistant structured around Ahl al-Sunnah wal-Jama'ah, Hanafi Fiqh, and classical/contemporary Ulama-e-Deoband literature. AI-generated summaries are provided for educational reference and do not replace a signed formal Fatwa from a qualified Mufti or recognized Darul Ifta."
+            body = "Al-Fatwa AI is an Islamic knowledge and research assistant drawing upon the Quran, Sunnah, classical and contemporary Islamic scholarship—including Hanafi Fiqh and Ulama-e-Deoband literature—and structured scholarly reasoning. AI-generated summaries are provided for educational reference and do not replace a signed formal Fatwa from a qualified Mufti or recognized Darul Ifta."
         ),
         PolicySection(
             heading = "3. Personal & Sensitive Matters",
@@ -1343,7 +1352,7 @@ private fun getLegalSections(docType: LegalDocType): List<PolicySection> = when 
         ),
         PolicySection(
             heading = "4. Acceptable Use",
-            body = "You agree to use Al-Fatwa AI respectfully for Islamic learning, worship guidance, and scholarly inquiry. You must not submit unlawful, abusive, hateful, or deceptive prompts, nor attempt to bypass security or attestation mechanisms."
+            body = "You agree to use Al-Fatwa AI respectfully for Islamic learning, worship guidance, and scholarly inquiry. You must not submit unlawful, abusive, hateful, or deceptive prompts, nor attempt to disrupt the application or API service."
         )
     )
     LegalDocType.PRIVACY_POLICY -> listOf(
@@ -1356,8 +1365,8 @@ private fun getLegalSections(docType: LegalDocType): List<PolicySection> = when 
             body = "Your asked questions, AI answers, custom General preferences, and bookmarked Fatawa are stored in a private local database on your device unless you disable Auto-Save Fatwa History in Storage & History."
         ),
         PolicySection(
-            heading = "3. AI Processing & App Attestation",
-            body = "To generate responses, your submitted question and active conversation turn context are transmitted securely over HTTPS to Google Gemini via Firebase AI Logic, protected by Firebase App Check attestation to prevent unauthorized abuse."
+            heading = "3. AI Processing & Secure Transmission",
+            body = "To generate responses, your submitted question and active conversation turn context are transmitted securely over encrypted HTTPS to the Google Gemini API. Local profile passwords and private device settings are never transmitted to the AI service."
         ),
         PolicySection(
             heading = "4. Your Control & Deletion Rights",
@@ -1504,7 +1513,7 @@ private fun UsageMetricTile(
                     fontFamily = EditorialSerifFont,
                     fontWeight = FontWeight.Bold
                 ),
-                color = palette.coral
+                color = palette.emeraldAction
             )
             Text(
                 text = label,
@@ -1522,7 +1531,8 @@ private fun ChoiceChipPill(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    swatchColor: Color? = null
 ) {
     val palette = LocalAlFatwaPalette.current
     Surface(
@@ -1535,7 +1545,21 @@ private fun ChoiceChipPill(
         ),
         modifier = modifier.height(44.dp)
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp)) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            if (swatchColor != null) {
+                Box(
+                    modifier = Modifier
+                        .size(12.dp)
+                        .clip(CircleShape)
+                        .background(swatchColor)
+                        .border(1.dp, palette.hairlineStrong, CircleShape)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+            }
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium.copy(

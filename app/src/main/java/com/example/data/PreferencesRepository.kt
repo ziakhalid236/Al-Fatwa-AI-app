@@ -22,8 +22,8 @@ import java.util.Base64
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "alfatwa_prefs")
 
 enum class SurfacePreset(val label: String) {
-    WARM_PAPER("Warm Light"),
-    SOFT_SAGE("Sage Light"),
+    WARM_PAPER("Mint Light"),
+    SOFT_SAGE("Sage Green"),
     CRISP_WHITE("Pure White")
 }
 

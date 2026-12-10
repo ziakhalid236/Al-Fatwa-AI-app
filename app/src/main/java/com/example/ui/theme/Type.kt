@@ -34,6 +34,29 @@ fun containsArabicOrUrdu(text: String): Boolean {
     }
 }
 
+fun isPredominantlyRtl(text: String): Boolean {
+    var rtlCount = 0
+    var latinCount = 0
+    for (ch in text) {
+        val code = ch.code
+        when {
+            code in 0x0600..0x06FF || code in 0x0750..0x077F || code in 0xFB50..0xFDFF || code in 0xFE70..0xFEFF -> rtlCount++
+            ch in 'A'..'Z' || ch in 'a'..'z' -> latinCount++
+        }
+    }
+    return rtlCount > 0 && rtlCount >= latinCount
+}
+
+private val URDU_SPECIFIC_CHARS = setOf(
+    'ٹ', 'ڈ', 'ڑ', 'ے', 'ں', 'ہ', 'ھ', 'پ', 'چ', 'ژ', 'گ', 'ک', 'ی', 'ؤ'
+)
+
+fun detectResponseLanguageLabel(text: String): String {
+    if (!isPredominantlyRtl(text)) return "English"
+    val hasUrduChars = text.any { it in URDU_SPECIFIC_CHARS }
+    return if (hasUrduChars) "اردو" else "العربية"
+}
+
 val AlFatwaTypography = Typography(
     displaySmall = TextStyle(
         fontFamily = EditorialSerifFont,

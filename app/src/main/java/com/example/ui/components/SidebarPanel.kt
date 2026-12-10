@@ -25,12 +25,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
@@ -135,7 +135,7 @@ fun AlFatwaDualSidebar(
                 tag = "rail_fatwa_tab"
             )
             RailIconButton(
-                icon = Icons.Outlined.MenuBook,
+                icon = Icons.AutoMirrored.Outlined.MenuBook,
                 contentDescription = "Fiqh Library & Topics",
                 selected = activeRail == RailSection.FIQH_LIBRARY,
                 badgeCount = 0,
@@ -271,16 +271,16 @@ fun AlFatwaDualSidebar(
                 }
             }
 
-            // Luminous Terracotta-Coral "New Question +" Pill Button
+            // Luminous Emerald-to-Light-Green "New Question +" Pill Button
             Surface(
                 onClick = onNewQuestion,
                 shape = RoundedCornerShape(50),
                 color = Color.Transparent,
-                shadowElevation = 5.dp,
+                shadowElevation = 4.dp,
                 border = BorderStroke(
                     width = 1.dp,
                     brush = Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.45f), palette.coralPressed)
+                        listOf(Color.White.copy(alpha = 0.45f), palette.emeraldAction)
                     )
                 ),
                 modifier = Modifier
@@ -295,7 +295,7 @@ fun AlFatwaDualSidebar(
                         .height(48.dp)
                         .background(
                             Brush.horizontalGradient(
-                                listOf(palette.coral, Color(0xFFE06D4F))
+                                listOf(palette.emeraldAction, palette.coral)
                             )
                         )
                         .padding(horizontal = 18.dp),
@@ -481,7 +481,9 @@ private fun RailIconButton(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .height(46.dp)
+            .clip(RoundedCornerShape(14.dp))
             .background(if (selected) palette.selectedPill else Color.Transparent)
             .clickable(onClick = onClick)
             .testTag(tag),
@@ -490,14 +492,14 @@ private fun RailIconButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = if (selected) palette.inkPrimary else palette.inkMuted,
+            tint = if (selected) palette.emeraldAction else palette.inkMuted,
             modifier = Modifier.size(20.dp)
         )
         if (badgeCount > 0) {
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 9.dp, end = 11.dp)
+                    .padding(top = 8.dp, end = 8.dp)
                     .size(8.dp)
                     .clip(CircleShape)
                     .background(palette.coral)
@@ -543,20 +545,20 @@ private fun ScholarlySourcesCard(
                 ),
                 color = palette.inkPrimary
             )
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(palette.sage)
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = palette.warmGoldGlow,
+                border = BorderStroke(1.dp, palette.bronzeGold.copy(alpha = 0.4f))
             ) {
                 Text(
                     text = stringResource(R.string.sidebar_card_badge),
                     style = MaterialTheme.typography.titleSmall.copy(
                         fontFamily = EditorialSerifFont,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
+                        fontSize = 13.5.sp
                     ),
-                    color = palette.inkPrimary
+                    color = palette.bronzeGold,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                 )
             }
         }
@@ -598,12 +600,9 @@ private fun ScholarlySourcesCard(
         Surface(
             onClick = onBrowseLibrary,
             shape = RoundedCornerShape(50),
-            color = Color.Transparent,
-            shadowElevation = 3.dp,
-            border = BorderStroke(
-                1.dp,
-                Brush.verticalGradient(listOf(palette.luminousHighlight, palette.sageDeep))
-            ),
+            color = palette.card,
+            shadowElevation = 2.dp,
+            border = BorderStroke(1.dp, palette.emeraldAction.copy(alpha = 0.42f)),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
@@ -612,18 +611,13 @@ private fun ScholarlySourcesCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(palette.sage, palette.sageGradientTop)
-                        )
-                    ),
+                    .height(48.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = stringResource(R.string.action_fiqh_library),
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                    color = palette.inkPrimary
+                    color = palette.emeraldAction
                 )
             }
         }

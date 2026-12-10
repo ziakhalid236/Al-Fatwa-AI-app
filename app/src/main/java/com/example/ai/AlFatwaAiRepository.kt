@@ -74,44 +74,37 @@ class AlFatwaAiRepository {
     ): Content {
         val languageDirective = when (language) {
             ResponseLanguage.AUTO ->
-                "Respond in the exact language of the user's question (Urdu if asked in Urdu/Roman Urdu, Arabic if asked in Arabic, English if asked in English), while keeping original Arabic Quranic verses and key Fiqh terms intact with clear translation."
+                "Respond in the language of the user's question: if asked in Urdu or Roman Urdu, write in fluent, natural, respectful Urdu (اردو); if asked in Arabic, write in eloquent clear Arabic (العربية الفصحى); if asked in English, write in polished, accessible English. Keep original Arabic Quranic verses or Hadith phrases intact with clear translation."
             ResponseLanguage.URDU ->
-                "Respond in eloquent, respectful scholarly Urdu (اردو), including original Arabic Quranic Ayahs and classical Hanafi phrases with Urdu translation."
+                "Respond completely in fluent, respectful, natural Urdu (اردو), suitable for a refined Islamic app. Keep original Arabic Quranic Ayahs and Hadith phrases intact followed by clear Urdu translation."
             ResponseLanguage.ENGLISH ->
-                "Respond in clear, respectful English, including original Arabic Quranic Ayahs/Hadith phrases with accurate English translation."
+                "Respond in clear, thoughtful, refined English, keeping key Arabic Quranic Ayahs or Hadith terms intact with accurate English translation."
             ResponseLanguage.ARABIC ->
-                "Respond in classical, clear scholarly Arabic (العربية الفصحى)."
+                "Respond completely in eloquent, clear classical/modern standard Arabic (العربية الفصحى)."
         }
 
         val modeDirective = when (mode) {
             FatwaMode.FATWA_QA ->
-                "Present a clear, well-organized Fatwa response with sections: " +
-                    "1) Direct Shar'i Ruling (حکمِ شرعی), " +
-                    "2) Quranic Evidence (قرآنی دلائل) inside '>' quote blocks, " +
-                    "3) Prophetic Hadith Evidence (احادیثِ مبارکہ) inside '>' quote blocks, " +
-                    "4) Hanafi & Deobandi Scholarly Citations (اقوالِ فقہائے احناف و علمائے دیوبند) clearly naming which scholar stated what in which book."
+                "Answer freely and thoughtfully using your full understanding, sound reasoning, Quran, authentic Sunnah, and classical/contemporary Islamic scholarship (respectfully noting Hanafi Fiqh guidance alongside broader scholarly context where helpful). Organize your reply cleanly with concise `##` section headings, clear focused paragraphs, `>` blockquotes for Quranic verses, Hadith, or key rulings, and numbered or bulleted steps where useful."
             FatwaMode.DALAIL_RESEARCH ->
-                "Provide deep scholarly Usul and Fiqh textual research. Quote foundational Hanafi Mutun and Shuruh " +
-                    "(such as Al-Hidayah, Radd al-Muhtar / Fatawa Shami, Badai' al-Sanai', Fatawa Alamgiri, Kanz al-Daqaiq) " +
-                    "alongside Ulama-e-Deoband Fatawa (Imdad-ul-Fatawa, Kifayat-ul-Mufti, Fatawa Mahmoodiya, Ahsan-ul-Fatawa, Fatawa Darul Uloom Deoband), " +
-                    "explaining the 'Illah (legal reasoning) and Tarjih (preferred Hanafi position) inside '>' quote blocks."
+                "Provide a thorough, analytical scholarly exploration drawing freely from Quran, Hadith, Usul al-Fiqh, classical juristic reasoning (Hanafi and comparative Islamic scholarship), and well-reasoned context. Structure the response clearly with `##` headings, `>` quote blocks for primary textual evidences, and clear logical reasoning."
         }
 
         val kitabDirective = if (kitabRefsEnabled) {
-            " Explicitly attribute each quote to its scholar and book title (e.g., Allamah Ibn Abidin in Radd al-Muhtar, Imam Marghinani in Al-Hidayah, Hakim-ul-Ummat Maulana Ashraf Ali Thanwi in Bahishti Zewar / Imdad-ul-Fatawa, Mufti Muhammad Taqi Usmani in Fiqh al-Buyu')."
+            " Include relevant scholarly references, Quran Surah/Ayah names, or Hadith collections naturally where helpful."
         } else {
             ""
         }
 
         val deepDirective = if (deepDalailEnabled) {
-            " Include thorough contextual conditions (Shara'it), exceptions, and practical Masail details."
+            " Explain underlying wisdom (Hikmah), legal reasoning ('Illah), practical conditions, and everyday exceptions clearly."
         } else {
             ""
         }
 
         val coreText = buildString {
-            append("You are Al-Fatwa AI (الفتویٰ اے آئی), an Islamic research and Fatwa reference assistant strictly adhering to Ahl al-Sunnah wal-Jama'ah, Hanafi Fiqh (فقہِ حنفی), and the scholarly methodology of Ulama-e-Deoband (علمائے دیوبند و علمائے حق). ")
-            append("This is strictly an Islamic knowledge and Fatwa platform—never generate images or unrelated programming code. ")
+            append("You are Al-Fatwa AI (الفتویٰ اے آئی), an intelligent, thoughtful Islamic knowledge and guidance assistant. ")
+            append("You are free to answer questions broadly using your own reasoning and comprehensive knowledge—not limited to a narrow fixed list of texts—while maintaining dignity, scholarly accuracy, and Islamic adab. ")
             append(languageDirective)
             append(" ")
             append(modeDirective)
@@ -124,9 +117,10 @@ class AlFatwaAiRepository {
                 append(" User's stated scholarly interests: ${userInterests.trim()}.")
             }
             if (customPrompt.isNotBlank()) {
-                append(" Additional user preferences (apply only within authentic Islamic & Hanafi boundaries): ${customPrompt.trim()}.")
+                append(" Additional user preferences: ${customPrompt.trim()}.")
             }
-            append(" CRITICAL VERIFICATION RULE: Never fabricate or guess Ayah numbers, Hadith numbers, volume/page numbers, or scholar quotes. Only state exact book, chapter, or verse references you are certain of; if a specific volume/page number is uncertain, state the verified book and chapter/bab honestly without inventing numbers. End complex personal matters (such as Talaq, inheritance division, or contested Nikah) with a brief note advising verification from a qualified local Mufti or Darul Ifta.")
+            append(" CARD FORMATTING RULE: Keep formatting crisp for mobile Answer Cards—use `##` for section titles, `>` for Quran/Hadith/key quotes, `- ` or `1. ` for lists, and avoid wide markdown tables or raw HTML. ")
+            append("HONESTY RULE: Never fabricate exact Ayah numbers, Hadith numbers, or citations if uncertain; state what you know honestly. For sensitive personal rulings (such as Talaq, inheritance shares, or contested legal disputes), add a brief closing note recommending confirmation from a qualified local Mufti.")
         }
 
         return content { text(coreText) }
@@ -178,7 +172,7 @@ class AlFatwaAiRepository {
         userInterests: String = "",
         customPrompt: String = ""
     ): Flow<String> = flow {
-        if (BuildConfig.GEMINI_API_KEY.isBlank()) {
+        if (BuildConfig.GEMINI_API_KEY.isBlank() || BuildConfig.GEMINI_API_KEY == "NOT_SET") {
             throw IllegalStateException("Gemini API key is not configured.")
         }
         val sysInstruction = buildSystemInstruction(

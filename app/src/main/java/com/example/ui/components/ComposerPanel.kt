@@ -25,12 +25,12 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Mic
@@ -44,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,14 +53,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -144,7 +148,7 @@ fun AlFatwaComposer(
                     Text(
                         text = "Cancel",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = palette.coral,
+                        color = palette.emeraldAction,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable(onClick = onCancelEdit)
@@ -155,18 +159,21 @@ fun AlFatwaComposer(
             }
         }
 
-        // Capsule input bar matching the coral-outlined mockup
+        // Capsule input bar with serene light-green outline and luminous glow
         Surface(
             shape = RoundedCornerShape(50),
             color = palette.card,
-            border = BorderStroke(1.2.dp, palette.coral),
+            border = BorderStroke(
+                width = 1.3.dp,
+                color = if (canSend) palette.emeraldAction else palette.coral.copy(alpha = 0.72f)
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(
-                    elevation = 6.dp,
+                    elevation = 4.dp,
                     shape = RoundedCornerShape(50),
-                    ambientColor = palette.coral.copy(alpha = 0.4f),
-                    spotColor = palette.coral.copy(alpha = 0.5f)
+                    ambientColor = palette.coral.copy(alpha = 0.22f),
+                    spotColor = palette.coral.copy(alpha = 0.28f)
                 )
         ) {
             Row(
@@ -194,8 +201,8 @@ fun AlFatwaComposer(
                             Icon(
                                 imageVector = Icons.Rounded.Add,
                                 contentDescription = "New question and options",
-                                tint = palette.coral,
-                                modifier = Modifier.size(23.dp)
+                                tint = palette.emeraldAction,
+                                modifier = Modifier.size(22.dp)
                             )
                         }
                     }
@@ -210,7 +217,7 @@ fun AlFatwaComposer(
                                 Icon(
                                     Icons.Rounded.Add,
                                     contentDescription = null,
-                                    tint = palette.coral,
+                                    tint = palette.emeraldAction,
                                     modifier = Modifier.size(18.dp)
                                 )
                             },
@@ -249,7 +256,7 @@ fun AlFatwaComposer(
                                     Icon(
                                         Icons.Outlined.Check,
                                         contentDescription = null,
-                                        tint = palette.coral,
+                                        tint = palette.emeraldAction,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -266,7 +273,7 @@ fun AlFatwaComposer(
                                     Icon(
                                         Icons.Outlined.Check,
                                         contentDescription = null,
-                                        tint = palette.coral,
+                                        tint = palette.emeraldAction,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -288,7 +295,7 @@ fun AlFatwaComposer(
                             text = { Text("Kitab Citations", style = MaterialTheme.typography.bodyMedium) },
                             leadingIcon = {
                                 Icon(
-                                    Icons.Outlined.MenuBook,
+                                    Icons.AutoMirrored.Outlined.MenuBook,
                                     contentDescription = null,
                                     tint = if (kitabRefsEnabled) palette.emeraldAction else palette.inkMuted,
                                     modifier = Modifier.size(18.dp)
@@ -348,7 +355,7 @@ fun AlFatwaComposer(
                                         Icon(
                                             Icons.Outlined.Check,
                                             contentDescription = null,
-                                            tint = palette.coral,
+                                            tint = palette.emeraldAction,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -376,7 +383,7 @@ fun AlFatwaComposer(
                                         Icon(
                                             Icons.Outlined.Check,
                                             contentDescription = null,
-                                            tint = palette.coral,
+                                            tint = palette.emeraldAction,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -393,8 +400,8 @@ fun AlFatwaComposer(
                 Box(
                     modifier = Modifier
                         .padding(start = 4.dp, end = 10.dp)
-                        .size(width = 1.dp, height = 24.dp)
-                        .background(palette.coral.copy(alpha = 0.65f))
+                        .size(width = 1.dp, height = 22.dp)
+                        .background(palette.hairlineStrong)
                 )
 
                 Box(
@@ -404,37 +411,41 @@ fun AlFatwaComposer(
                         .padding(vertical = 6.dp),
                     contentAlignment = Alignment.CenterStart
                 ) {
-                    BasicTextField(
-                        value = inputText,
-                        onValueChange = onInputChange,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = palette.inkPrimary,
-                            fontFamily = if (isRtlInput) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
-                            textDirection = TextDirection.Content
-                        ),
-                        cursorBrush = SolidColor(palette.coral),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(
-                            onSend = { if (canSend) onSendClick() }
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("composer_input"),
-                        decorationBox = { innerTextField ->
-                            if (inputText.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.composer_placeholder),
-                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                        fontFamily = FontFamily.SansSerif,
-                                        fontWeight = FontWeight.Normal,
-                                        fontSize = 15.5.sp
-                                    ),
-                                    color = palette.inkPrimary.copy(alpha = 0.9f)
-                                )
+                    CompositionLocalProvider(
+                        LocalLayoutDirection provides if (isRtlInput) LayoutDirection.Rtl else LayoutDirection.Ltr
+                    ) {
+                        BasicTextField(
+                            value = inputText,
+                            onValueChange = onInputChange,
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                color = palette.inkPrimary,
+                                fontFamily = if (isRtlInput) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
+                                textDirection = if (isRtlInput) TextDirection.ContentOrRtl else TextDirection.Content
+                            ),
+                            cursorBrush = SolidColor(palette.emeraldAction),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                            keyboardActions = KeyboardActions(
+                                onSend = { if (canSend) onSendClick() }
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("composer_input"),
+                            decorationBox = { innerTextField ->
+                                if (inputText.isEmpty()) {
+                                    Text(
+                                        text = stringResource(R.string.composer_placeholder),
+                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                            fontFamily = FontFamily.SansSerif,
+                                            fontWeight = FontWeight.Normal,
+                                            fontSize = 15.5.sp
+                                        ),
+                                        color = palette.inkPrimary.copy(alpha = 0.9f)
+                                    )
+                                }
+                                innerTextField()
                             }
-                            innerTextField()
-                        }
-                    )
+                        )
+                    }
                 }
 
                 if (inputText.isNotEmpty() && !isStreaming) {
@@ -453,12 +464,12 @@ fun AlFatwaComposer(
 
                 Box(
                     modifier = Modifier
-                        .padding(start = 6.dp, end = 8.dp)
-                        .size(width = 1.dp, height = 24.dp)
-                        .background(palette.coral.copy(alpha = 0.65f))
+                        .padding(start = 6.dp, end = 6.dp)
+                        .size(width = 1.dp, height = 22.dp)
+                        .background(palette.hairlineStrong)
                 )
 
-                // Soft coral-tinted circle Mic button
+                // Soft mint-tinted circle Mic button
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -471,19 +482,24 @@ fun AlFatwaComposer(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(palette.coralGlow),
+                            .background(palette.subtleChip),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Mic,
                             contentDescription = stringResource(R.string.cd_voice_input),
-                            tint = palette.coral,
-                            modifier = Modifier.size(21.dp)
+                            tint = palette.emeraldAction,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
 
-                // Solid Coral Send / Stop circular action button
+                // Emerald gradient Send / Stop circular action button
+                val sendGradient = when {
+                    isStreaming -> Brush.linearGradient(listOf(palette.coralPressed, palette.emeraldAction))
+                    canSend -> Brush.linearGradient(listOf(palette.coral, palette.emeraldAction))
+                    else -> Brush.linearGradient(listOf(palette.selectedPill, palette.selectedPill))
+                }
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -498,7 +514,7 @@ fun AlFatwaComposer(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(CircleShape)
-                            .background(palette.coral),
+                            .background(sendGradient),
                         contentAlignment = Alignment.Center
                     ) {
                         if (isStreaming) {
@@ -512,7 +528,7 @@ fun AlFatwaComposer(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.Send,
                                 contentDescription = stringResource(R.string.cd_send_message),
-                                tint = Color.White,
+                                tint = if (canSend) Color.White else palette.inkMuted,
                                 modifier = Modifier.size(20.dp)
                             )
                         }

@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -29,7 +31,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -268,10 +271,6 @@ fun AlFatwaApp(
                                     }
                                 }
                             )
-
-                            if (uiState.activeRail != RailSection.FATWA_QA || messages.isNotEmpty() || uiState.isLoading) {
-                                HorizontalDivider(thickness = 1.dp, color = palette.hairline)
-                            }
 
                             when (uiState.activeRail) {
                                 RailSection.FATWA_QA -> {
@@ -521,88 +520,125 @@ private fun AlFatwaTopHeader(
     onAccountAction: () -> Unit
 ) {
     val palette = LocalAlFatwaPalette.current
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(palette.canvas)
             .statusBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        if (showDrawerTrigger) {
-            Surface(
-                onClick = onOpenDrawer,
-                shape = CircleShape,
-                color = palette.card,
-                shadowElevation = 0.dp,
-                border = BorderStroke(1.dp, palette.hairlineStrong),
-                modifier = Modifier
-                    .size(48.dp)
-                    .testTag("open_sidebar_button")
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.MoreVert,
-                        contentDescription = stringResource(R.string.cd_open_sidebar),
-                        tint = palette.inkPrimary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            }
-        } else {
-            Spacer(modifier = Modifier.size(48.dp))
-        }
-
-        Text(
-            text = stringResource(R.string.brand_title),
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontFamily = EditorialSerifFont,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 26.sp,
-                letterSpacing = (-0.3).sp
-            ),
-            color = palette.inkPrimary,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        Row(
             modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 8.dp)
-        )
-
-        if (accountSession.isSignedIn) {
-            Surface(
-                onClick = onAccountAction,
-                shape = CircleShape,
-                color = palette.emeraldAction,
-                modifier = Modifier
-                    .size(44.dp)
-                    .testTag("header_auth_button")
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = accountSession.initials,
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White
-                    )
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            if (showDrawerTrigger) {
+                Surface(
+                    onClick = onOpenDrawer,
+                    shape = CircleShape,
+                    color = palette.card,
+                    shadowElevation = 1.dp,
+                    border = BorderStroke(1.dp, palette.hairlineStrong),
+                    modifier = Modifier
+                        .size(48.dp)
+                        .testTag("open_sidebar_button")
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Menu,
+                            contentDescription = stringResource(R.string.cd_open_sidebar),
+                            tint = palette.emeraldAction,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                 }
+            } else {
+                Spacer(modifier = Modifier.size(48.dp))
             }
-        } else {
-            Surface(
-                onClick = onAccountAction,
-                shape = RoundedCornerShape(50),
-                color = palette.coralGlow,
-                border = BorderStroke(1.dp, palette.coral.copy(alpha = 0.4f)),
-                modifier = Modifier.testTag("header_auth_button")
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.action_sign_in),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = palette.coral,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    text = stringResource(R.string.brand_title),
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontFamily = EditorialSerifFont,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 23.sp,
+                        letterSpacing = (-0.25).sp
+                    ),
+                    color = palette.inkPrimary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(1.dp))
+                Text(
+                    text = stringResource(R.string.brand_tagline_header),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.5.sp,
+                        letterSpacing = 0.3.sp
+                    ),
+                    color = palette.emeraldAction,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+
+            if (accountSession.isSignedIn) {
+                Surface(
+                    onClick = onAccountAction,
+                    shape = CircleShape,
+                    color = palette.emeraldAction,
+                    border = BorderStroke(1.5.dp, palette.coralGlow),
+                    modifier = Modifier
+                        .size(48.dp)
+                        .testTag("header_auth_button")
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = accountSession.initials,
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            color = Color.White
+                        )
+                    }
+                }
+            } else {
+                Surface(
+                    onClick = onAccountAction,
+                    shape = RoundedCornerShape(50),
+                    color = palette.emeraldGlow,
+                    border = BorderStroke(1.dp, palette.coral.copy(alpha = 0.38f)),
+                    modifier = Modifier
+                        .heightIn(min = 44.dp)
+                        .testTag("header_auth_button")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Person,
+                            contentDescription = null,
+                            tint = palette.emeraldAction,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.action_sign_in),
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = palette.emeraldAction
+                        )
+                    }
+                }
+            }
         }
+        HorizontalDivider(thickness = 1.dp, color = palette.hairline.copy(alpha = 0.85f))
     }
 }

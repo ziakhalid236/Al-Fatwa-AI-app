@@ -170,11 +170,11 @@ fun AuthScreen(
                 Surface(
                     shape = CircleShape,
                     color = palette.card,
-                    border = BorderStroke(2.dp, palette.coral),
+                    border = BorderStroke(2.dp, palette.emeraldAction),
                     modifier = Modifier.size(72.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        AlFatwaLogo(color = palette.coral, size = 42.dp)
+                        AlFatwaLogo(color = palette.emeraldAction, size = 42.dp)
                     }
                 }
 
@@ -421,7 +421,7 @@ fun AuthScreen(
                             enabled = !isBusy,
                             shape = RoundedCornerShape(50),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = palette.coral,
+                                containerColor = palette.emeraldAction,
                                 contentColor = Color.White
                             ),
                             modifier = Modifier
@@ -453,7 +453,7 @@ fun AuthScreen(
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.SemiBold
                                     ),
-                                    color = palette.coral,
+                                    color = palette.emeraldAction,
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(8.dp))
                                         .clickable {
@@ -485,7 +485,7 @@ fun AuthScreen(
                                         fontWeight = FontWeight.SemiBold,
                                         textDecoration = TextDecoration.Underline
                                     ),
-                                    color = palette.coral,
+                                    color = palette.emeraldAction,
                                     modifier = Modifier.clickable { onOpenLegalDoc(LegalDocType.TERMS_CONDITIONS) }
                                 )
                                 Text(
@@ -499,7 +499,7 @@ fun AuthScreen(
                                         fontWeight = FontWeight.SemiBold,
                                         textDecoration = TextDecoration.Underline
                                     ),
-                                    color = palette.coral,
+                                    color = palette.emeraldAction,
                                     modifier = Modifier.clickable { onOpenLegalDoc(LegalDocType.PRIVACY_POLICY) }
                                 )
                             }
@@ -654,7 +654,7 @@ fun AuthScreen(
                         }
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = palette.coral,
+                        containerColor = palette.emeraldAction,
                         contentColor = Color.White
                     )
                 ) {
@@ -702,10 +702,10 @@ private fun AuthTabButton(
 
 @Composable
 private fun authFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = LocalAlFatwaPalette.current.coral,
+    focusedBorderColor = LocalAlFatwaPalette.current.emeraldAction,
     unfocusedBorderColor = LocalAlFatwaPalette.current.hairlineStrong,
-    focusedLabelColor = LocalAlFatwaPalette.current.coral,
-    cursorColor = LocalAlFatwaPalette.current.coral,
-    focusedLeadingIconColor = LocalAlFatwaPalette.current.coral,
+    focusedLabelColor = LocalAlFatwaPalette.current.emeraldAction,
+    cursorColor = LocalAlFatwaPalette.current.emeraldAction,
+    focusedLeadingIconColor = LocalAlFatwaPalette.current.emeraldAction,
     unfocusedLeadingIconColor = LocalAlFatwaPalette.current.inkSecondary
 )

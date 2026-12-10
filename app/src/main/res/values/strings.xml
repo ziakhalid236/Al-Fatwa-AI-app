@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Al-Fatwa AI</string>
     <string name="brand_title">Al-Fatwa AI</string>
+    <string name="brand_tagline_header">Quran, Sunnah &amp; Hanafi Fiqh</string>
     <string name="brand_subtitle_urdu">الفتویٰ اے آئی • فتاویٰ احناف</string>
     <string name="action_new_question">New Question</string>
     <string name="label_fatwa_history">Fatwa History</string>

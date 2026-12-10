@@ -49,6 +49,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -59,17 +60,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -79,7 +81,8 @@ import kotlinx.coroutines.launch
 import com.example.ui.theme.ArabicUrduFont
 import com.example.ui.theme.EditorialSerifFont
 import com.example.ui.theme.LocalAlFatwaPalette
-import com.example.ui.theme.containsArabicOrUrdu
+import com.example.ui.theme.detectResponseLanguageLabel
+import com.example.ui.theme.isPredominantlyRtl
 
 enum class SuggestionIconType {
     AI_SEARCH,
@@ -199,10 +202,10 @@ fun FatwaMessageArea(
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(18.dp),
                                     strokeWidth = 2.dp,
-                                    color = palette.coral
+                                    color = palette.emeraldAction
                                 )
                                 Text(
-                                    text = streamingStatusLine.ifBlank { "Consulting Quran, Hadith & Hanafi Fiqh sources…" },
+                                    text = streamingStatusLine.ifBlank { "Preparing Islamic scholarly response…" },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = palette.inkMuted
                                 )
@@ -334,77 +337,68 @@ private fun EmptyFatwaGrid(
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Upper-center Al-Fatwa AI hero emblem, bilingual heading & tagline
+            // Serene scholarly welcome header (without circular emblem or bilingual heading)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp, start = 16.dp, end = 16.dp),
+                    .widthIn(max = 520.dp)
+                    .padding(top = 28.dp, start = 24.dp, end = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = palette.card,
-                    shadowElevation = 0.dp,
-                    border = BorderStroke(2.2.dp, palette.coral),
-                    modifier = Modifier.size(86.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        AlFatwaLogo(color = palette.coral, size = 52.dp)
-                    }
-                }
+                Text(
+                    text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = ArabicUrduFont,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 21.sp
+                    ),
+                    color = palette.emeraldAction,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Box(
+                    modifier = Modifier
+                        .width(64.dp)
+                        .height(2.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(palette.coral, palette.bronzeGold)
+                            )
+                        )
+                )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = buildAnnotatedString {
-                        withStyle(SpanStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium)) {
-                            append("Al-Fatwa AI")
-                        }
-                        withStyle(SpanStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium)) {
-                            append(" • ")
-                        }
-                        withStyle(SpanStyle(fontFamily = ArabicUrduFont, fontWeight = FontWeight.Bold)) {
-                            append("الفتویٰ اے آئی")
-                        }
-                    },
-                    fontSize = 22.sp,
-                    color = palette.inkPrimary,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Text(
-                    text = "Quran, Sunnah and Islamic rulings at your fingertips",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 15.sp
-                    ),
-                    color = palette.inkPrimary.copy(alpha = 0.9f),
+                    text = "Ask Islamic questions grounded in Quran, Sunnah, and authentic scholarly reasoning.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.inkSecondary,
                     textAlign = TextAlign.Center
                 )
 
                 if (fatwaMode == FatwaMode.DALAIL_RESEARCH) {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = palette.emeraldGlow,
-                        border = BorderStroke(1.dp, palette.emeraldAction.copy(alpha = 0.35f))
+                        color = palette.warmGoldGlow,
+                        border = BorderStroke(1.dp, palette.bronzeGold.copy(alpha = 0.4f))
                     ) {
                         Text(
                             text = "Dalail & Classical Books Research Active",
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = palette.emeraldAction,
+                            color = palette.bronzeGold,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
-            // 3 uniform-width left-aligned starter pills + More Topics chip above the composer capsule
+            // Responsive starter pills + Fiqh topics chip above the composer capsule
             Column(
                 modifier = Modifier
                     .widthIn(max = 600.dp)
@@ -413,6 +407,16 @@ private fun EmptyFatwaGrid(
                 horizontalAlignment = Alignment.Start,
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                Text(
+                    text = "Suggested Questions",
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.3.sp
+                    ),
+                    color = palette.inkMuted,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
+                )
+
                 suggestions.forEachIndexed { index, suggestion ->
                     StarterPillChip(
                         suggestion = suggestion,
@@ -424,14 +428,14 @@ private fun EmptyFatwaGrid(
                 Surface(
                     onClick = onOpenTopics,
                     shape = RoundedCornerShape(50),
-                    color = palette.subtleChip,
-                    border = BorderStroke(1.dp, palette.hairlineStrong),
+                    color = palette.emeraldGlow,
+                    border = BorderStroke(1.dp, palette.coral.copy(alpha = 0.35f)),
                     modifier = Modifier
-                        .heightIn(min = 42.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("empty_more_topics_button")
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -443,8 +447,8 @@ private fun EmptyFatwaGrid(
                         )
                         Text(
                             text = "Browse Quick Fiqh Topics",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = palette.inkPrimary
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            color = palette.emeraldAction
                         )
                     }
                 }
@@ -466,27 +470,36 @@ private fun StarterPillChip(
         shape = RoundedCornerShape(50),
         color = palette.card,
         shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, palette.hairline),
+        border = BorderStroke(1.dp, palette.hairlineStrong),
         modifier = Modifier
-            .heightIn(min = 48.dp)
-            .width(248.dp)
+            .heightIn(min = 52.dp)
+            .widthIn(min = 264.dp, max = 340.dp)
+            .fillMaxWidth(0.86f)
             .testTag(tag)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 14.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 10.dp, end = 12.dp, top = 7.dp, bottom = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            when (suggestion.iconType) {
-                SuggestionIconType.AI_SEARCH -> AiMagnifierSparkleIcon(
-                    color = palette.coral,
-                    size = 27.dp
-                )
-                SuggestionIconType.QUESTION -> SpeechQuestionIcon(
-                    color = palette.coral,
-                    size = 27.dp
-                )
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(palette.coralGlow),
+                contentAlignment = Alignment.Center
+            ) {
+                when (suggestion.iconType) {
+                    SuggestionIconType.AI_SEARCH -> AiMagnifierSparkleIcon(
+                        color = palette.emeraldAction,
+                        size = 22.dp
+                    )
+                    SuggestionIconType.QUESTION -> SpeechQuestionIcon(
+                        color = palette.emeraldAction,
+                        size = 22.dp
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(10.dp))
@@ -495,14 +508,14 @@ private fun StarterPillChip(
                 modifier = Modifier
                     .width(1.dp)
                     .height(22.dp)
-                    .background(palette.hairlineStrong)
+                    .background(palette.hairline)
             )
 
             Text(
                 text = suggestion.title,
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontFamily = ArabicUrduFont,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 15.5.sp,
                     textDirection = TextDirection.Content
                 ),
@@ -511,14 +524,14 @@ private fun StarterPillChip(
                 maxLines = 1,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 6.dp)
+                    .padding(horizontal = 8.dp)
             )
 
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
-                tint = palette.inkPrimary,
-                modifier = Modifier.size(19.dp)
+                tint = palette.emeraldAction,
+                modifier = Modifier.size(20.dp)
             )
         }
     }
@@ -531,7 +544,7 @@ private fun UserQuestionBubble(
     onCopy: () -> Unit
 ) {
     val palette = LocalAlFatwaPalette.current
-    val isRtl = containsArabicOrUrdu(message.text)
+    val isRtl = isPredominantlyRtl(message.text)
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.End
@@ -544,28 +557,33 @@ private fun UserQuestionBubble(
                 bottomEnd = 18.dp
             ),
             color = Color.Transparent,
-            shadowElevation = 2.dp,
-            border = BorderStroke(1.dp, palette.sageDeep.copy(alpha = 0.35f)),
+            shadowElevation = 1.dp,
+            border = BorderStroke(1.dp, palette.sageDeep.copy(alpha = 0.55f)),
             modifier = Modifier.widthIn(max = 520.dp)
         ) {
             Box(
                 modifier = Modifier
                     .background(
                         Brush.linearGradient(
-                            listOf(palette.sage, palette.sageGradientTop)
+                            listOf(palette.sage, palette.emeraldGlow)
                         )
                     )
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                Text(
-                    text = message.text,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontFamily = if (isRtl) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
-                        fontWeight = FontWeight.Medium,
-                        textDirection = TextDirection.Content
-                    ),
-                    color = palette.inkPrimary
-                )
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+                ) {
+                    Text(
+                        text = message.text,
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontFamily = if (isRtl) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
+                            fontWeight = FontWeight.Medium,
+                            lineHeight = if (isRtl) 27.sp else 23.sp,
+                            textDirection = if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+                        ),
+                        color = palette.inkPrimary
+                    )
+                }
             }
         }
 
@@ -620,78 +638,142 @@ private fun FatwaAnswerBlock(
     onRegenerate: (() -> Unit)?
 ) {
     val palette = LocalAlFatwaPalette.current
-    Column(
+    val detectedLang = remember(text) { detectResponseLanguageLabel(text) }
+    val isRtlBadge = detectedLang != "English"
+
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = palette.card,
+        shadowElevation = 1.5.dp,
+        border = BorderStroke(1.dp, palette.hairlineStrong.copy(alpha = 0.7f)),
         modifier = Modifier
             .fillMaxWidth()
             .widthIn(max = 680.dp)
     ) {
-        if (statusLine.isNotBlank()) {
-            Text(
-                text = statusLine,
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.inkMuted,
-                modifier = Modifier.padding(bottom = 10.dp)
-            )
-        }
-
-        RichFatwaEditorialBody(rawText = text)
-
-        if (showFinishActions) {
-            Spacer(modifier = Modifier.height(10.dp))
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Card top bar with Al-Fatwa identity & detected language chip
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(palette.quoteSurface)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                AlFatwaLogo(
-                    color = palette.coral,
-                    size = 20.dp,
-                    contentDescriptionText = stringResource(R.string.cd_alfatwa_logo)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                IconButton(onClick = onCopy, modifier = Modifier.size(44.dp)) {
-                    Icon(
-                        imageVector = Icons.Outlined.ContentCopy,
-                        contentDescription = stringResource(R.string.cd_copy_message),
-                        tint = palette.inkSecondary,
-                        modifier = Modifier.size(16.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    AlFatwaLogo(
+                        color = palette.emeraldAction,
+                        size = 18.dp,
+                        contentDescriptionText = stringResource(R.string.cd_alfatwa_logo)
+                    )
+                    Text(
+                        text = statusLine.ifBlank { "Al-Fatwa AI Response" },
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = palette.emeraldAction,
+                        maxLines = 1
                     )
                 }
-                IconButton(onClick = onShare, modifier = Modifier.size(44.dp)) {
-                    Icon(
-                        imageVector = Icons.Outlined.Share,
-                        contentDescription = stringResource(R.string.cd_share_message),
-                        tint = palette.inkSecondary,
-                        modifier = Modifier.size(16.dp)
-                    )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (!showFinishActions) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            strokeWidth = 1.8.dp,
+                            color = palette.emeraldAction
+                        )
+                    }
+                    if (text.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = palette.card,
+                            border = BorderStroke(1.dp, palette.hairlineStrong)
+                        ) {
+                            Text(
+                                text = detectedLang,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = if (isRtlBadge) ArabicUrduFont else MaterialTheme.typography.labelSmall.fontFamily,
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                color = palette.inkSecondary,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
                 }
-                IconButton(onClick = onToggleBookmark, modifier = Modifier.size(44.dp)) {
-                    Icon(
-                        imageVector = if (isBookmarked) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
-                        contentDescription = stringResource(R.string.cd_bookmark_fatwa),
-                        tint = if (isBookmarked) palette.coral else palette.inkSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-                if (onRegenerate != null) {
-                    IconButton(onClick = onRegenerate, modifier = Modifier.size(44.dp)) {
+            }
+
+            HorizontalDivider(thickness = 1.dp, color = palette.hairline)
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 15.dp)
+            ) {
+                RichFatwaEditorialBody(rawText = text)
+            }
+
+            if (showFinishActions) {
+                HorizontalDivider(thickness = 1.dp, color = palette.hairline)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    IconButton(onClick = onCopy, modifier = Modifier.size(44.dp)) {
                         Icon(
-                            imageVector = Icons.Outlined.Refresh,
-                            contentDescription = stringResource(R.string.cd_regenerate_response),
+                            imageVector = Icons.Outlined.ContentCopy,
+                            contentDescription = stringResource(R.string.cd_copy_message),
                             tint = palette.inkSecondary,
                             modifier = Modifier.size(17.dp)
                         )
                     }
-                }
-                val metaText = listOf(modelLabel, timestampLabel)
-                    .filter { it.isNotBlank() }
-                    .joinToString(" • ")
-                if (metaText.isNotBlank()) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        text = metaText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.inkMuted
-                    )
+                    IconButton(onClick = onShare, modifier = Modifier.size(44.dp)) {
+                        Icon(
+                            imageVector = Icons.Outlined.Share,
+                            contentDescription = stringResource(R.string.cd_share_message),
+                            tint = palette.inkSecondary,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
+                    IconButton(onClick = onToggleBookmark, modifier = Modifier.size(44.dp)) {
+                        Icon(
+                            imageVector = if (isBookmarked) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
+                            contentDescription = stringResource(R.string.cd_bookmark_fatwa),
+                            tint = if (isBookmarked) palette.emeraldAction else palette.inkSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    if (onRegenerate != null) {
+                        IconButton(onClick = onRegenerate, modifier = Modifier.size(44.dp)) {
+                            Icon(
+                                imageVector = Icons.Outlined.Refresh,
+                                contentDescription = stringResource(R.string.cd_regenerate_response),
+                                tint = palette.inkSecondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                    val metaText = listOf(modelLabel, timestampLabel)
+                        .filter { it.isNotBlank() }
+                        .joinToString(" • ")
+                    if (metaText.isNotBlank()) {
+                        Spacer(modifier = Modifier.weight(1f))
+                        Text(
+                            text = metaText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.inkMuted,
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
+                    }
                 }
             }
         }
@@ -699,7 +781,7 @@ private fun FatwaAnswerBlock(
 }
 
 private sealed interface FatwaBlock {
-    data class Heading(val title: String) : FatwaBlock
+    data class Heading(val title: String, val level: Int) : FatwaBlock
     data class Quote(val lines: List<String>) : FatwaBlock
     data class BulletItem(val text: String) : FatwaBlock
     data class NumberedItem(val number: String, val text: String) : FatwaBlock
@@ -707,7 +789,7 @@ private sealed interface FatwaBlock {
     data class Paragraph(val line: String) : FatwaBlock
 }
 
-private val NUMBERED_LIST_REGEX = Regex("^(\\d+[.)])\\s+(.+)$")
+private val NUMBERED_LIST_REGEX = Regex("^([\\d\\u0660-\\u0669\\u06F0-\\u06F9]+[.)])\\s+(.+)$")
 
 private fun parseFatwaBlocks(raw: String): List<FatwaBlock> {
     val result = mutableListOf<FatwaBlock>()
@@ -731,16 +813,18 @@ private fun parseFatwaBlocks(raw: String): List<FatwaBlock> {
             }
             trimmed.startsWith("#") -> {
                 flushQuotes()
+                val hashes = trimmed.takeWhile { it == '#' }.length
                 val title = trimmed.trimStart('#', ' ')
                 if (title.isNotEmpty()) {
-                    result.add(FatwaBlock.Heading(title))
+                    result.add(FatwaBlock.Heading(title = title, level = hashes))
                 }
             }
             trimmed == "---" || trimmed == "***" || trimmed == "___" -> {
                 flushQuotes()
                 result.add(FatwaBlock.Divider)
             }
-            trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith("• ") -> {
+            trimmed.startsWith("- ") || trimmed.startsWith("* ") ||
+                trimmed.startsWith("• ") || trimmed.startsWith("+ ") -> {
                 flushQuotes()
                 val itemText = trimmed.drop(2).trim()
                 if (itemText.isNotEmpty()) {
@@ -778,137 +862,168 @@ fun RichFatwaEditorialBody(rawText: String, modifier: Modifier = Modifier) {
     val blocks = remember(rawText) { parseFatwaBlocks(rawText) }
 
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         blocks.forEach { block ->
             when (block) {
                 is FatwaBlock.Heading -> {
-                    val isRtl = containsArabicOrUrdu(block.title)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(palette.bronzeGold)
-                        )
-                        Text(
-                            text = buildInlineFormattedText(block.title, palette.coral, palette.quoteSurface),
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontFamily = if (isRtl) ArabicUrduFont else EditorialSerifFont,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp,
-                                textDirection = TextDirection.Content
-                            ),
-                            color = palette.inkPrimary,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-                is FatwaBlock.Quote -> {
-                    // Quranic Ayah, Hadith, or Classical Kitab quote card with bronze-gold accent bar
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = palette.quoteSurface,
-                        shadowElevation = 1.dp,
-                        border = BorderStroke(1.dp, palette.hairline),
-                        modifier = Modifier.fillMaxWidth()
+                    val isRtl = isPredominantlyRtl(block.title)
+                    val isMajor = block.level <= 2
+                    CompositionLocalProvider(
+                        LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(IntrinsicSize.Min)
+                                .padding(top = if (isMajor) 4.dp else 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .width(4.dp)
-                                    .fillMaxHeight()
-                                    .background(palette.bronzeGold)
+                                    .width(if (isMajor) 4.dp else 6.dp)
+                                    .height(if (isMajor) 18.dp else 6.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (isMajor) palette.emeraldAction else palette.bronzeGold)
                             )
-                            Column(
+                            Text(
+                                text = buildInlineFormattedText(block.title, palette.emeraldAction, palette.quoteSurface),
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontFamily = if (isRtl) ArabicUrduFont else EditorialSerifFont,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = if (isMajor) 17.sp else 15.5.sp,
+                                    lineHeight = if (isRtl) 27.sp else 23.sp,
+                                    textDirection = if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+                                ),
+                                color = palette.inkPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+                is FatwaBlock.Quote -> {
+                    val isQuoteRtl = isPredominantlyRtl(block.lines.joinToString(" "))
+                    CompositionLocalProvider(
+                        LocalLayoutDirection provides if (isQuoteRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = palette.quoteSurface,
+                            border = BorderStroke(1.dp, palette.hairline),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Min)
                             ) {
-                                block.lines.forEach { line ->
-                                    val isRtl = containsArabicOrUrdu(line)
-                                    Text(
-                                        text = buildInlineFormattedText(line, palette.coral, palette.subtleChip),
-                                        style = MaterialTheme.typography.bodyLarge.copy(
-                                            fontFamily = if (isRtl) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
-                                            lineHeight = if (isRtl) 28.sp else 24.sp,
-                                            textDirection = TextDirection.Content
-                                        ),
-                                        color = palette.inkPrimary,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
+                                Box(
+                                    modifier = Modifier
+                                        .width(4.dp)
+                                        .fillMaxHeight()
+                                        .background(palette.bronzeGold)
+                                )
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    block.lines.forEach { line ->
+                                        val lineRtl = isPredominantlyRtl(line)
+                                        CompositionLocalProvider(
+                                            LocalLayoutDirection provides if (lineRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+                                        ) {
+                                            Text(
+                                                text = buildInlineFormattedText(line, palette.emeraldAction, palette.subtleChip),
+                                                style = MaterialTheme.typography.bodyLarge.copy(
+                                                    fontFamily = if (lineRtl) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
+                                                    fontSize = if (lineRtl) 16.sp else 15.sp,
+                                                    lineHeight = if (lineRtl) 30.sp else 24.sp,
+                                                    textDirection = if (lineRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+                                                ),
+                                                color = palette.inkPrimary,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
                 is FatwaBlock.BulletItem -> {
-                    val isRtl = containsArabicOrUrdu(block.text)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 6.dp),
-                        verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    val isRtl = isPredominantlyRtl(block.text)
+                    CompositionLocalProvider(
+                        LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
                     ) {
-                        Box(
+                        Row(
                             modifier = Modifier
-                                .padding(top = if (isRtl) 11.dp else 9.dp)
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(palette.coral)
-                        )
-                        Text(
-                            text = buildInlineFormattedText(block.text, palette.coral, palette.quoteSurface),
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontFamily = if (isRtl) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
-                                lineHeight = if (isRtl) 28.sp else 24.sp,
-                                textDirection = TextDirection.Content
-                            ),
-                            color = palette.inkPrimary,
-                            modifier = Modifier.weight(1f)
-                        )
+                                .fillMaxWidth()
+                                .padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = if (isRtl) 12.dp else 9.dp)
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(palette.coral)
+                            )
+                            Text(
+                                text = buildInlineFormattedText(block.text, palette.emeraldAction, palette.quoteSurface),
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontFamily = if (isRtl) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
+                                    fontSize = if (isRtl) 16.sp else 15.sp,
+                                    lineHeight = if (isRtl) 29.sp else 24.sp,
+                                    textDirection = if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+                                ),
+                                color = palette.inkPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
                 is FatwaBlock.NumberedItem -> {
-                    val isRtl = containsArabicOrUrdu(block.text)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 4.dp),
-                        verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    val isRtl = isPredominantlyRtl(block.text)
+                    CompositionLocalProvider(
+                        LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
                     ) {
-                        Text(
-                            text = block.number,
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = palette.emeraldAction,
-                            modifier = Modifier.padding(top = 2.dp)
-                        )
-                        Text(
-                            text = buildInlineFormattedText(block.text, palette.coral, palette.quoteSurface),
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontFamily = if (isRtl) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
-                                lineHeight = if (isRtl) 28.sp else 24.sp,
-                                textDirection = TextDirection.Content
-                            ),
-                            color = palette.inkPrimary,
-                            modifier = Modifier.weight(1f)
-                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 2.dp),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = palette.emeraldGlow,
+                                modifier = Modifier.padding(top = if (isRtl) 4.dp else 2.dp)
+                            ) {
+                                Text(
+                                    text = block.number.trimEnd('.', ')'),
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = FontWeight.Bold
+                                    ),
+                                    color = palette.emeraldAction,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                )
+                            }
+                            Text(
+                                text = buildInlineFormattedText(block.text, palette.emeraldAction, palette.quoteSurface),
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontFamily = if (isRtl) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
+                                    fontSize = if (isRtl) 16.sp else 15.sp,
+                                    lineHeight = if (isRtl) 29.sp else 24.sp,
+                                    textDirection = if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+                                ),
+                                color = palette.inkPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
                 FatwaBlock.Divider -> {
@@ -919,17 +1034,22 @@ fun RichFatwaEditorialBody(rawText: String, modifier: Modifier = Modifier) {
                     )
                 }
                 is FatwaBlock.Paragraph -> {
-                    val isRtl = containsArabicOrUrdu(block.line)
-                    Text(
-                        text = buildInlineFormattedText(block.line, palette.coral, palette.quoteSurface),
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontFamily = if (isRtl) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
-                            lineHeight = if (isRtl) 28.sp else 24.sp,
-                            textDirection = TextDirection.Content
-                        ),
-                        color = palette.inkPrimary,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    val isRtl = isPredominantlyRtl(block.line)
+                    CompositionLocalProvider(
+                        LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+                    ) {
+                        Text(
+                            text = buildInlineFormattedText(block.line, palette.emeraldAction, palette.quoteSurface),
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontFamily = if (isRtl) ArabicUrduFont else MaterialTheme.typography.bodyLarge.fontFamily,
+                                fontSize = if (isRtl) 16.sp else 15.sp,
+                                lineHeight = if (isRtl) 29.sp else 24.sp,
+                                textDirection = if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+                            ),
+                            color = palette.inkPrimary,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
         }
@@ -944,6 +1064,18 @@ private fun buildInlineFormattedText(
     var i = 0
     while (i < input.length) {
         when {
+            input.startsWith("***", i) -> {
+                val end = input.indexOf("***", i + 3)
+                if (end != -1) {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic)) {
+                        append(input.substring(i + 3, end))
+                    }
+                    i = end + 3
+                } else {
+                    append(input[i])
+                    i++
+                }
+            }
             input.startsWith("**", i) -> {
                 val end = input.indexOf("**", i + 2)
                 if (end != -1) {

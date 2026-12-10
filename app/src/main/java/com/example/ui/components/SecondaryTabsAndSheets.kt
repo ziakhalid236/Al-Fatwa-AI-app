@@ -24,6 +24,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Bookmark
@@ -34,9 +36,7 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FamilyRestroom
-import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Mosque
-import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.VolunteerActivism
@@ -51,6 +51,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,17 +64,20 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.ai.FatwaMode
 import com.example.data.local.MessageEntity
 import com.example.ui.theme.ArabicUrduFont
 import com.example.ui.theme.EditorialSerifFont
 import com.example.ui.theme.LocalAlFatwaPalette
-import com.example.ui.theme.containsArabicOrUrdu
+import com.example.ui.theme.isPredominantlyRtl
 
 private enum class BookCategory(val label: String) {
     ALL("All Sources"),
@@ -274,13 +278,13 @@ fun FiqhLibraryView(
                                     Icon(
                                         imageVector = topic.icon,
                                         contentDescription = null,
-                                        tint = palette.coral,
+                                        tint = palette.emeraldAction,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Text(
                                         text = topic.category,
                                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = palette.coral,
+                                        color = palette.emeraldAction,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -383,7 +387,7 @@ fun FiqhLibraryView(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.MenuBook,
+                                imageVector = Icons.AutoMirrored.Outlined.MenuBook,
                                 contentDescription = null,
                                 tint = palette.emeraldAction,
                                 modifier = Modifier.size(21.dp)
@@ -397,8 +401,8 @@ fun FiqhLibraryView(
                             )
                             Text(
                                 text = book.author,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = palette.coral
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = palette.emeraldAction
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
@@ -540,7 +544,7 @@ fun SavedFatawaView(
             }
         } else {
             items(filteredBookmarks, key = { it.id }) { msg ->
-                val isRtl = containsArabicOrUrdu(msg.text)
+                val isRtl = isPredominantlyRtl(msg.text)
                 val isExpanded = msg.id in expandedIds
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -553,19 +557,24 @@ fun SavedFatawaView(
                         if (isExpanded) {
                             RichFatwaEditorialBody(rawText = msg.text)
                         } else {
-                            Text(
-                                text = msg.text.replace("#", "").replace(">", "").replace("**", "").trim(),
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontFamily = if (isRtl) ArabicUrduFont else MaterialTheme.typography.bodyMedium.fontFamily,
-                                    textDirection = TextDirection.Content
-                                ),
-                                color = palette.inkPrimary,
-                                maxLines = 4,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { expandedIds = expandedIds + msg.id }
-                            )
+                            CompositionLocalProvider(
+                                LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+                            ) {
+                                Text(
+                                    text = msg.text.replace("#", "").replace(">", "").replace("**", "").trim(),
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontFamily = if (isRtl) ArabicUrduFont else MaterialTheme.typography.bodyMedium.fontFamily,
+                                        lineHeight = if (isRtl) 25.sp else 21.sp,
+                                        textDirection = if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+                                    ),
+                                    color = palette.inkPrimary,
+                                    maxLines = 4,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { expandedIds = expandedIds + msg.id }
+                                )
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
@@ -648,7 +657,7 @@ fun SavedFatawaView(
                                     modifier = Modifier.size(40.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Outlined.OpenInNew,
+                                        imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
                                         contentDescription = "Open full conversation",
                                         tint = palette.emeraldAction,
                                         modifier = Modifier.size(18.dp)
@@ -789,7 +798,7 @@ fun QuickTopicsSheet(
                             Text(
                                 text = topic.category,
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = palette.coral
+                                color = palette.emeraldAction
                             )
                             Text(
                                 text = topic.questionUrdu,
@@ -839,9 +848,9 @@ fun ScholarlyMethodologySheet(
                     .background(
                         Brush.linearGradient(
                             colors = listOf(
-                                Color(0xFFF3A784),
+                                Color(0xFF7EDBA5),
                                 palette.coral,
-                                Color(0xFFB54026)
+                                palette.emeraldAction
                             )
                         )
                     ),
@@ -862,7 +871,7 @@ fun ScholarlyMethodologySheet(
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Evidence-based Islamic Q&A grounded in Ahle Sunnah wal Jama'ah, Hanafi Fiqh, and Ulama-e-Deoband.",
+                text = "Thoughtful Islamic Q&A combining Quran, Sunnah, classical & contemporary Fiqh reasoning, and open scholarly insight.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.inkSecondary
             )
@@ -876,10 +885,10 @@ fun ScholarlyMethodologySheet(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                MethodologyRow("Quranic Ayahs & authentic Hadith collections (Sihah Sittah)")
-                MethodologyRow("Classical Hanafi Mutun: Al-Hidayah, Radd al-Muhtar, Fatawa Alamgiri")
-                MethodologyRow("Deobandi Fatawa: Imdad-ul-Fatawa, Kifayat-ul-Mufti, Fatawa Mahmoodiya")
-                MethodologyRow("Purely scholarly Islamic knowledge & Fatwa reference platform")
+                MethodologyRow("Quranic Ayahs & authentic Hadith collections")
+                MethodologyRow("Open reasoning alongside Hanafi & comparative Fiqh context")
+                MethodologyRow("Structured Urdu, Arabic & English Answer Cards")
+                MethodologyRow("Classical Mutun & Deobandi references available anytime in Fiqh Library")
             }
 
             Spacer(modifier = Modifier.height(18.dp))
