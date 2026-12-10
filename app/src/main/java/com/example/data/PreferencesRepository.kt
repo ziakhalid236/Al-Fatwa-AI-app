@@ -58,7 +58,7 @@ sealed interface AuthOperationResult {
 
 data class WorkspacePreferences(
     val questionsAsked: Int = 0,
-    val selectedModel: AiModelOption = AiModelOption.HYDROGEN_4,
+    val selectedModel: AiModelOption = AiModelOption.FLASH_LITE,
     val responseLanguage: ResponseLanguage = ResponseLanguage.AUTO,
     val surfacePreset: SurfacePreset = SurfacePreset.WARM_PAPER,
     val saveHistoryLocally: Boolean = true,
@@ -95,7 +95,7 @@ class PreferencesRepository(private val context: Context) {
         WorkspacePreferences(
             questionsAsked = prefs[Keys.QUESTIONS_ASKED] ?: 0,
             selectedModel = AiModelOption.entries.firstOrNull { it.name == modelName }
-                ?: AiModelOption.HYDROGEN_4,
+                ?: AiModelOption.FLASH_LITE,
             responseLanguage = ResponseLanguage.entries.firstOrNull { it.name == langName }
                 ?: ResponseLanguage.AUTO,
             surfacePreset = SurfacePreset.entries.firstOrNull { it.name == presetName }
@@ -378,3 +378,4 @@ class PreferencesRepository(private val context: Context) {
         return bytes.joinToString("") { "%02x".format(it) }
     }
 }
+
