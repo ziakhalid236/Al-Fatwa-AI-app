@@ -2,9 +2,11 @@ name: Build Al-Fatwa AI (debug APK)
 
 # First CI for the AI Studio Android app (Kotlin/Compose, applicationId
 # com.aistudio.applet.hrztsl). Builds the debug APK and uploads it as an
-# artifact. NOTE: google-services.json is intentionally NOT in the repo
-# (it is a secret); the build proceeds with a warning and Gemini calls
-# will fail at runtime until the Firebase config is added.
+# artifact. google-services.json is intentionally NOT in the repo; it is
+# written at build time from the GOOGLE_SERVICES_JSON repository secret, so
+# Firebase AI Logic (Gemini) works in the APK. The GEMINI_API_KEY secret is
+# intentionally NOT used here: the app uses Firebase AI Logic with App
+# Check, not a client-side API key (see .env.example).
 on:
   workflow_dispatch:
   push:
@@ -16,6 +18,24 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v4
+
+      - name: Inject google-services.json from secret
+        # The Firebase config (project Deen App, app com.aistudio.applet.hrztsl)
+        # is stored as a repository secret and never committed. The
+        # google-services Gradle plugin reads app/google-services.json and
+        # generates the Firebase values the app needs at runtime.
+        # The secret is passed via env so its value is never interpolated
+        # into the run script or logs; only the project id and package name
+        # are printed for verification.
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "ERROR: GOOGLE_SERVICES_JSON secret is empty or missing" >&2
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          python3 -c "import json; d=json.load(open('app/google-services.json')); print('google-services.json OK for project:', d['project_info']['project_id'], '| package:', d['client'][0]['client_info']['android_client_info']['package_name'])"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
